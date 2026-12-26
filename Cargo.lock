@@ -2963,6 +2963,7 @@ dependencies = [
  "lewton",
  "ogg",
  "ort",
+ "png",
  "raw-window-handle",
  "serde",
  "serde_json",

@@ -19,10 +19,13 @@ impl Default for Ajustes {
     }
 }
 
-/// Donde viven los datos: junto al programa, o en la carpeta del proyecto si está recién compilado.
+/// Donde viven los datos: junto al programa, donde diga Windows si viene de la Store, o en la carpeta del proyecto si está recién compilado.
 pub fn carpeta() -> PathBuf {
     if let Some(c) = std::env::var_os("TINTAVOZ_CARPETA") {
         return c.into();
+    }
+    if let Some(c) = crate::tienda::carpeta() {
+        return c;
     }
     let exe = std::env::current_exe().unwrap_or_default();
     let junto = exe.parent().map(PathBuf::from).unwrap_or_default();

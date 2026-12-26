@@ -16,6 +16,7 @@ mod ogg;
 mod sonido;
 mod taller;
 mod tecla;
+mod tienda;
 mod texto;
 mod ventana;
 
@@ -23,7 +24,7 @@ use eframe::egui;
 use raw_window_handle::{HasWindowHandle, RawWindowHandle};
 
 fn main() -> eframe::Result {
-    let en_fondo = std::env::args().any(|a| a == "--fondo");
+    let en_fondo = std::env::args().any(|a| a == "--fondo") || tienda::al_encender();
     if bandeja::ya_abierto() {
         return Ok(());
     }

@@ -80,7 +80,7 @@ cargo build --release
 cargo test
 ```
 
-Cada cambio se compila y se prueba en [GitHub Actions](https://github.com/GabinoTechOs/tintavoz/actions). `paquete\preparar.ps1` crea el ZIP.
+Cada cambio se compila y se prueba en [GitHub Actions](https://github.com/GabinoTechOs/tintavoz/actions). `paquete\preparar.ps1` crea el ZIP y `paquete\tienda.ps1`, el paquete para Microsoft Store ([cómo se publica](paquete/tienda/PUBLICAR.md)).
 
 ## Code signing policy
 

@@ -27,10 +27,17 @@ jobs:
         run: cargo build --locked --release
       - name: Preparar el ZIP
         run: ./paquete/preparar.ps1
+      - name: Preparar el paquete de Microsoft Store
+        run: ./paquete/tienda.ps1
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: TintaVoz
           path: target/paquete/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: TintaVoz-Store
+          path: target/tienda/*.msix
           if-no-files-found: error
 
   # Con una etiqueta deja la descarga en borrador: publicarla la decide una persona.

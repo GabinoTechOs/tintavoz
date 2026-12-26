@@ -205,9 +205,9 @@ impl Ventana {
         });
         let antes = self.con_windows;
         ui.checkbox(&mut self.con_windows, "Abrir al encender el PC, sin ventana");
-        if self.con_windows != antes && !arranque::poner(self.con_windows) {
+        if self.con_windows != antes && let Err(e) = arranque::poner(self.con_windows) {
             self.con_windows = antes;
-            self.error = Some("Windows no ha dejado cambiar el inicio automático.".into());
+            self.error = Some(e);
         }
     }
 
