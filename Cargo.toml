@@ -1,0 +1,30 @@
+[package]
+name = "tintavoz"
+version = "0.1.0"
+edition = "2024"
+description = "Dictado por voz para Windows: mantén una tecla, habla y el texto aparece donde escribes"
+license = "MIT"
+publish = false
+
+[dependencies]
+cpal = "0.18"
+eframe = { version = "0.38", default-features = false, features = ["default_fonts", "glow", "accesskit"] }
+ort = "=2.0.0-rc.15"
+raw-window-handle = "0.6"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+ureq = "3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Security", "Win32_System_LibraryLoader", "Win32_System_Registry", "Win32_System_SystemInformation", "Win32_System_Threading", "Win32_UI_HiDpi", "Win32_UI_Input_KeyboardAndMouse", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+hound = "3.5"
+
+[profile.dev]
+opt-level = 1
+[profile.dev.package."*"]
+opt-level = 3
+[profile.release]
+lto = "thin"
