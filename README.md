@@ -43,6 +43,12 @@ Medido con una voz sintética en español. Abierto ocupa unos 800 MB de memoria,
 - El historial está en memoria y se borra al cerrar. La voz se guarda en `datos\pendiente.voz` solo hasta que se transcribe.
 - Para detectar la tecla, consulta si está pulsada; no intercepta ni guarda lo que escribes. Durante un dictado, y después para que «borra eso» no borre algo tuyo, mira también si se pulsa cualquier otra tecla, sin guardar cuál.
 
+Más detalle en [PRIVACIDAD.md](PRIVACIDAD.md).
+
+## Desinstalar
+
+Desmarca **Abrir al encender el PC**, cierra TintaVoz desde el icono junto al reloj y borra su carpeta. No deja nada más en el PC.
+
 ## Límites
 
 - Solo admite letras del español y del inglés. Las palabras sueltas muy cortas pueden salir en inglés.
@@ -58,6 +64,17 @@ Necesitas Windows 11, [Rust](https://rustup.rs) y las herramientas de C++ de Vis
 cargo build --release
 cargo test
 ```
+
+Cada cambio se compila y se prueba en [GitHub Actions](https://github.com/GabinoTechOs/tintavoz/actions). `paquete\preparar.ps1` crea el ZIP.
+
+## Code signing policy
+
+Las descargas **todavía no están firmadas**. TintaVoz va a solicitar la firma gratuita para proyectos de código abierto de [SignPath Foundation](https://signpath.org). Cuando esté activa:
+
+- Solo se firmará lo que GitHub Actions compile a partir de este repositorio.
+- Cada versión necesitará una aprobación manual.
+- Autor, revisor y responsable de aprobar las firmas: [GabinoTechOs](https://github.com/GabinoTechOs).
+- Privacidad: [PRIVACIDAD.md](PRIVACIDAD.md). This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
 
 ## Créditos
 
