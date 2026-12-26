@@ -8,13 +8,19 @@ Dictado por voz para Windows 11, en español. Mantienes una tecla, hablas y el t
 
 ## Descargar
 
-**[Descargar TintaVoz para Windows 11 (x64)](https://github.com/GabinoTechOs/tintavoz/releases/latest)**
+**[Instalar TintaVoz desde Microsoft Store](https://apps.microsoft.com/detail/9PH49LN1X7RG)**
+
+Gratis, para Windows 11 (x64). Es la forma más fácil: va firmada por Microsoft y se actualiza desde la Store. Al abrirla, pulsa **Descargar modelo de voz** (660 MB, una sola vez). Después mantén **Ctrl derecho**, habla cuando el punto se ponga rojo y suelta.
+
+### Sin instalar, en un ZIP
+
+**[Descargar el ZIP](https://github.com/GabinoTechOs/tintavoz/releases/latest)**
 
 1. Descomprime el ZIP en una carpeta fija donde puedas escribir, por ejemplo `C:\TintaVoz`. No sirve Archivos de programa.
 2. Abre `tintavoz.exe` y pulsa **Descargar modelo de voz**. Son 660 MB, una sola vez.
 3. Mantén **Ctrl derecho**, habla cuando el punto se ponga rojo y suelta.
 
-El programa no está firmado, así que Windows puede avisar de que el editor es desconocido. En la página de descarga está el SHA-256 para comprobar el archivo.
+El programa del ZIP no está firmado, así que Windows puede avisar de que el editor es desconocido. En la página de descarga está el SHA-256 para comprobar el archivo.
 
 ## Qué hace
 
@@ -60,7 +66,9 @@ Más detalle en [PRIVACIDAD.md](PRIVACIDAD.md).
 
 ## Desinstalar
 
-Desmarca **Abrir al encender el PC**, cierra TintaVoz desde el icono junto al reloj y borra su carpeta. No deja nada más en el PC.
+**Versión de Microsoft Store:** desinstálala desde Configuración > Aplicaciones. Windows borra también sus datos y el modelo.
+
+**Versión en ZIP:** desmarca **Abrir al encender el PC**, cierra TintaVoz desde el icono junto al reloj y borra su carpeta. No deja nada más en el PC.
 
 ## Límites
 
@@ -84,7 +92,7 @@ Cada cambio se compila y se prueba en [GitHub Actions](https://github.com/Gabino
 
 ## Code signing policy
 
-Las descargas **todavía no están firmadas**. TintaVoz va a solicitar la firma gratuita para proyectos de código abierto de [SignPath Foundation](https://signpath.org). Cuando esté activa:
+Las descargas de GitHub **todavía no están firmadas**; la versión de Microsoft Store la firma Microsoft. TintaVoz va a solicitar la firma gratuita para proyectos de código abierto de [SignPath Foundation](https://signpath.org). Cuando esté activa:
 
 - Solo se firmará lo que GitHub Actions compile a partir de este repositorio.
 - Cada versión necesitará una aprobación manual.
@@ -102,4 +110,4 @@ Código con licencia [MIT](LICENSE).
 
 ## English
 
-TintaVoz is offline voice dictation for Windows 11, built for Spanish. Hold Right Ctrl, speak, release, and the text is typed into the focused app. It also transcribes audio and video files, with editable timestamps and `.txt`/`.srt` export. It is written from scratch in Rust, runs NVIDIA's Parakeet TDT 0.6B v3 on the CPU, never touches the clipboard, and only goes online to download the model (660 MB) when you ask. The interface is in Spanish and output is limited to Spanish and English letters. Download the portable, unsigned build from [Releases](https://github.com/GabinoTechOs/tintavoz/releases/latest).
+TintaVoz is offline voice dictation for Windows 11, built for Spanish. Hold Right Ctrl, speak, release, and the text is typed into the focused app. It also transcribes audio and video files, with editable timestamps and `.txt`/`.srt` export. It is written from scratch in Rust, runs NVIDIA's Parakeet TDT 0.6B v3 on the CPU, never touches the clipboard, and only goes online to download the model (660 MB) when you ask. The interface is in Spanish and output is limited to Spanish and English letters. Install it free from the [Microsoft Store](https://apps.microsoft.com/detail/9PH49LN1X7RG), or download the portable, unsigned build from [Releases](https://github.com/GabinoTechOs/tintavoz/releases/latest).
