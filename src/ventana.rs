@@ -1,4 +1,4 @@
-//! La ventana: cómo va, tecla, micrófono, tus palabras y lo último dictado.
+//! La ventana: dos pestañas. En la de dictar, cómo va, tecla, micrófono, tus palabras y lo último dictado.
 
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
@@ -8,20 +8,25 @@ use eframe::egui::{self, Align, Color32, ComboBox, CornerRadius, FontData, FontD
 
 use crate::ajustes::{Ajustes, TECLAS};
 use crate::obrero::{self, Casa, Encargo, Fase};
+use crate::taller::{self, Taller};
 use crate::{arranque, bandeja, micro, modelo};
 
 const fn c(x: u32) -> Color32 {
     Color32::from_rgb((x >> 16) as u8, (x >> 8) as u8, x as u8)
 }
-const FONDO: Color32 = c(0xF4EFE6);
-const CAMPO: Color32 = c(0xFFFDF8);
+pub const FONDO: Color32 = c(0xF4EFE6);
+pub const CAMPO: Color32 = c(0xFFFDF8);
 const LINEA: Color32 = c(0xD9D1C2);
 const TINTA: Color32 = c(0x17252A);
-const TENUE: Color32 = c(0x5C696D);
-const CORAL: Color32 = c(0xB8412A);
-const OSCURO: Color32 = c(0x17252A);
+pub const TENUE: Color32 = c(0x5C696D);
+pub const CORAL: Color32 = c(0xB8412A);
+pub const OSCURO: Color32 = c(0x17252A);
+pub const CLARO: Color32 = c(0xC9D1D0);
+pub const NARANJA: Color32 = c(0xFF7A59);
 
 pub struct Ventana {
+    taller: Taller,
+    en_taller: bool,
     casa: Arc<Casa>,
     ajustes: Ajustes,
     micros: Vec<(String, String)>,
@@ -78,7 +83,7 @@ pub fn vestir(ctx: &egui::Context) {
     });
 }
 
-fn fuerte(x: impl Into<String>, t: f32) -> RichText {
+pub fn fuerte(x: impl Into<String>, t: f32) -> RichText {
     RichText::new(x).font(FontId::new(t, FontFamily::Name("negrita".into())))
 }
 
@@ -86,6 +91,8 @@ impl Ventana {
     pub fn nueva(casa: Arc<Casa>, en_fondo: bool) -> Ventana {
         let ajustes = casa.ajustes.lock().unwrap().clone();
         Ventana {
+            taller: Taller::default(),
+            en_taller: false,
             casa,
             ajustes,
             micros: micro::lista(),
@@ -104,6 +111,25 @@ impl Ventana {
         TECLAS.iter().find(|t| t.0 == self.ajustes.tecla).map_or("", |t| t.1)
     }
 
+    fn pestanas(&mut self, ui: &mut Ui) {
+        Frame::new().fill(OSCURO).inner_margin(Margin { left: 28, right: 28, top: 14, bottom: 0 }).show(ui, |ui| {
+            ui.set_width(ui.available_width());
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 22.0;
+                for (taller, nombre) in [(false, "Dictar"), (true, "Transcribir archivo")] {
+                    let puesta = self.en_taller == taller;
+                    let r = ui.add(egui::Button::new(fuerte(nombre, 15.0).color(if puesta { FONDO } else { c(0xA3AFAF) })).frame(false));
+                    if puesta || r.hovered() || r.has_focus() {
+                        ui.painter().hline(r.rect.x_range(), r.rect.bottom(), Stroke::new(2.0, if puesta { NARANJA } else { TENUE }));
+                    }
+                    if r.clicked() {
+                        self.en_taller = taller;
+                    }
+                }
+            });
+        });
+    }
+
     fn cabecera(&mut self, ui: &mut Ui) {
         let fase = self.casa.fase.lock().unwrap().clone();
         let grabando = self.casa.grabando.load(Ordering::Acquire);
@@ -117,23 +143,22 @@ impl Ventana {
                 bandeja::estado(&self.casa)
             };
             ui.label(fuerte(titulo, 24.0).color(FONDO));
-            let claro = c(0xC9D1D0);
             match fase {
                 Fase::Listo | Fase::Cargando => {
-                    ui.label(RichText::new(format!("Mantén {} y habla donde quieras escribir. Al soltar, aparece el texto.", self.tecla())).color(claro));
-                    ui.label(RichText::new("Dos toques seguidos: manos libres, y otro toque para acabar. Escape lo cancela.").color(claro));
+                    ui.label(RichText::new(format!("Mantén {} y habla donde quieras escribir. Al soltar, aparece el texto.", self.tecla())).color(CLARO));
+                    ui.label(RichText::new("Dos toques seguidos: manos libres, y otro toque para acabar. Escape lo cancela.").color(CLARO));
                 }
                 Fase::Fallo(e) => {
-                    ui.label(RichText::new(e).color(claro));
+                    ui.label(RichText::new(e).color(CLARO));
                 }
                 Fase::SinModelo => {
-                    ui.label(RichText::new("Son 660 MB y se baja una sola vez, de Hugging Face. Después todo funciona sin internet: tu voz no sale de este PC.").color(claro));
+                    ui.label(RichText::new("Son 660 MB y se baja una sola vez, de Hugging Face. Después todo funciona sin internet: tu voz no sale de este PC.").color(CLARO));
                     ui.add_space(6.0);
                     let d = &self.casa.descarga;
                     if d.en_marcha.load(Ordering::Acquire) {
                         let n = d.hecho.load(Ordering::Relaxed);
                         ui.horizontal(|ui| {
-                            ui.add(ProgressBar::new(n as f32 / modelo::TOTAL as f32).desired_width(360.0).fill(c(0xFF7A59)).text(format!("{} de {} MB", n / 1_000_000, modelo::TOTAL / 1_000_000)));
+                            ui.add(ProgressBar::new(n as f32 / modelo::TOTAL as f32).desired_width(360.0).fill(NARANJA).text(format!("{} de {} MB", n / 1_000_000, modelo::TOTAL / 1_000_000)));
                             if ui.button("Pausar").clicked() {
                                 d.parar.store(true, Ordering::Relaxed);
                             }
@@ -264,6 +289,29 @@ impl eframe::App for Ventana {
             self.error = Some(a);
         }
         let antes = self.ajustes.clone();
+        if self.taller.soltar(&self.casa, ui.ctx()) {
+            self.en_taller = true;
+        }
+        taller::encima(ui);
+        ui.spacing_mut().item_spacing.y = 0.0;
+        self.pestanas(ui);
+        if self.en_taller {
+            self.taller.cabecera(ui, &self.casa);
+            ScrollArea::vertical().id_salt("taller").auto_shrink(false).show(ui, |ui| {
+                Frame::new().inner_margin(Margin::symmetric(28, 20)).show(ui, |ui| {
+                    ui.set_width(ui.available_width());
+                    ui.spacing_mut().item_spacing.y = 8.0;
+                    if let Some(e) = self.error.clone() {
+                        ui.label(RichText::new(e).color(CORAL));
+                        if ui.small_button("Entendido").clicked() {
+                            self.error = None;
+                        }
+                    }
+                    self.taller.cuerpo(ui, &self.casa);
+                });
+            });
+            return;
+        }
         ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             ui.spacing_mut().item_spacing.y = 0.0;
             self.cabecera(ui);

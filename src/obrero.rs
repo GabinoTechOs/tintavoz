@@ -9,7 +9,9 @@ use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use crate::ajustes::{self, Ajustes};
+use crate::archivo::Archivo;
 use crate::escribir;
+use crate::frases::Palabra;
 use crate::micro::{self, Micro, Oido, Senal};
 use crate::modelo::{self, Descarga};
 use crate::motor::{HZ, Motor};
@@ -33,6 +35,8 @@ pub enum Encargo {
     Dictado { voz: Vec<f32>, ventana: isize },
     /// El que se quedó a medias la última vez: va al historial, no a una ventana.
     Pendiente,
+    /// Un trozo de un archivo. Vuelve por `respuesta`, sin órdenes habladas ni historial.
+    Trozo { voz: Vec<f32>, respuesta: Sender<Result<Vec<Palabra>, String>> },
 }
 
 pub struct Casa {
@@ -43,6 +47,7 @@ pub struct Casa {
     pub transcribiendo: AtomicUsize,
     /// Lo último dictado, lo más nuevo primero. Solo en memoria.
     pub historial: Mutex<VecDeque<(String, f32)>>,
+    pub archivo: Mutex<Archivo>,
     pub aviso: Mutex<Option<String>>,
     pub descarga: Descarga,
     pub encargos: Sender<Encargo>,
@@ -68,6 +73,7 @@ impl Casa {
             grabando: Default::default(),
             transcribiendo: Default::default(),
             historial: Default::default(),
+            archivo: Default::default(),
             aviso: Default::default(),
             descarga: Default::default(),
             encargos,
@@ -211,6 +217,9 @@ fn transcribir(casa: &Casa, encargos: Receiver<Encargo>) {
                     Err(e) => casa.avisar(format!("No se pudo transcribir, pero lo dictado está guardado: ábrelo en TintaVoz y pulsa Reintentar. ({e})")),
                 }
                 casa.transcribiendo.fetch_sub(1, Ordering::AcqRel);
+            }
+            Encargo::Trozo { voz, respuesta } => {
+                let _ = respuesta.send(motor.as_mut().ok_or_else(|| "El modelo de voz no está cargado.".to_string()).and_then(|m| m.palabras(&voz)));
             }
             Encargo::Pendiente => {
                 casa.transcribiendo.fetch_add(1, Ordering::AcqRel);

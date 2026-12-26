@@ -114,6 +114,14 @@ unsafe extern "system" fn mensaje(v: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRES
             DEL_ICONO if l as u32 == WM_RBUTTONUP => menu(v),
             WM_COMMAND if w & 0xFFFF == ABRIR => ensenar(),
             WM_COMMAND if w & 0xFFFF == SALIR => {
+                let casa = (*p).casa.clone();
+                let a_medias = casa.archivo.lock().unwrap().a_medias();
+                if a_medias {
+                    let pregunta = ancha("La transcripción del archivo no está guardada y se perderá. ¿Salir de todos modos?");
+                    if MessageBoxW(v, pregunta.as_ptr(), ancha("TintaVoz").as_ptr(), MB_YESNO | MB_DEFBUTTON2 | MB_ICONWARNING | MB_SETFOREGROUND) != IDYES {
+                        return 0;
+                    }
+                }
                 Shell_NotifyIconW(NIM_DELETE, &(*p).icono);
                 std::process::exit(0);
             }

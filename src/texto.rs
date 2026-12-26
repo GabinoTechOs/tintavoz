@@ -44,6 +44,12 @@ pub fn preparar(oido: &str, diccionario: &[(String, String)]) -> Orden {
     if t.is_empty() { Orden::Nada } else { Orden::Escribir(t) }
 }
 
+/// Lo dicho en un archivo no son órdenes: solo tus palabras y los signos que falten.
+pub fn de_archivo(oido: &str, diccionario: &[(String, String)]) -> String {
+    let t = diccionario.iter().fold(oido.trim().to_string(), |t, (dicho, escrito)| cambiar(&t, dicho.trim(), escrito.trim()));
+    abrir_signos(&t)
+}
+
 fn igual(a: char, b: char) -> bool {
     a == b || a.to_lowercase().eq(b.to_lowercase())
 }
@@ -179,6 +185,13 @@ mod pruebas {
         assert_eq!(preparar("Borra eso.", &[]), Orden::Borrar);
         assert_eq!(escrito("Borra eso de la lista."), "Borra eso de la lista.");
         assert_eq!(preparar(" . ", &[]), Orden::Nada);
+    }
+
+    #[test]
+    fn en_un_archivo_no_hay_ordenes() {
+        let d = [("beloz".to_string(), "Veloz".to_string())];
+        assert_eq!(de_archivo("Borra eso.", &d), "Borra eso.");
+        assert_eq!(de_archivo("Dijo punto y aparte, nueva línea. Viene beloz?", &d), "Dijo punto y aparte, nueva línea. ¿Viene Veloz?");
     }
 
     #[test]

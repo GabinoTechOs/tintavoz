@@ -1,14 +1,20 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod ajustes;
+mod archivo;
 mod arranque;
 mod bandeja;
 mod escribir;
+mod frases;
 mod icono;
 mod micro;
 mod modelo;
 mod motor;
+mod mp4;
 mod obrero;
+mod ogg;
+mod sonido;
+mod taller;
 mod tecla;
 mod texto;
 mod ventana;
