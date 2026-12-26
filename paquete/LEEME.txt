@@ -4,6 +4,8 @@ TintaVoz - dictado por voz para Windows 11
 2. Abre tintavoz.exe y pulsa "Descargar modelo de voz" (660 MB, una sola vez).
 3. Mantén Ctrl derecho, habla cuando el punto se ponga rojo y suelta.
 
+Para pasar a texto un vídeo o un audio, suéltalo en la ventana de TintaVoz.
+
 No separes tintavoz.exe de los archivos .dll.
 Para quitarlo: desmarca "Abrir al encender el PC", ciérralo desde el icono junto al reloj y borra la carpeta.
 

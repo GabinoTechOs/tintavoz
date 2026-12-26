@@ -14,7 +14,7 @@ if (-not $crt) { throw 'No encuentro los archivos redistribuibles de Visual C++.
 foreach ($dll in 'msvcp140', 'msvcp140_1', 'vcruntime140', 'vcruntime140_1') { Copy-Item "$($crt.FullName)\$dll.dll" $carpeta }
 
 Copy-Item "$raiz\target\release\tintavoz.exe", "$raiz\README.md", "$raiz\PRIVACIDAD.md", "$raiz\LICENSE", "$PSScriptRoot\LEEME.txt", "$PSScriptRoot\LICENCIAS-BIBLIOTECAS.txt" $carpeta
-Copy-Item "$raiz\docs\ventana.jpg" "$carpeta\docs"
+Copy-Item "$raiz\docs\ventana.jpg", "$raiz\docs\archivo.jpg" "$carpeta\docs"
 
 $zip = Join-Path $salida "TintaVoz-$version-windows-x64.zip"
 Compress-Archive $carpeta $zip

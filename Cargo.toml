@@ -2,7 +2,7 @@
 name = "tintavoz"
 version = "0.2.0"
 edition = "2024"
-description = "Dictado por voz para Windows: mantén una tecla, habla y el texto aparece donde escribes"
+description = "Dictado por voz para Windows, y transcripción de archivos de audio y vídeo, sin internet"
 license = "MIT"
 publish = false
 

@@ -48,6 +48,10 @@ struct Bandeja {
 }
 
 pub fn ya_abierto() -> bool {
+    // Una copia de prueba, con sus propios datos, puede convivir con la de verdad.
+    if std::env::var_os("TINTAVOZ_CARPETA").is_some() {
+        return false;
+    }
     unsafe {
         let v = FindWindowW(ancha(CLASE).as_ptr(), std::ptr::null());
         !v.is_null() && PostMessageW(v, ENSENAR, 0, 0) != 0

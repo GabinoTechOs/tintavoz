@@ -12,10 +12,13 @@ use windows_sys::Win32::UI::Controls::Dialogs::*;
 use crate::bandeja::{self, ancha};
 use crate::frases::{self, Frase, Juntador, reloj};
 use crate::micro::{Oido, escuchar};
-use crate::motor::{self, HZ, TROZO};
+use crate::motor::{self, HZ};
 use crate::obrero::{Casa, Encargo};
 use crate::sonido::Lector;
 use crate::texto;
+
+/// Más corto que en el dictado: el motor ocupa menos memoria y queda libre antes.
+const TROZO: usize = 24 * HZ;
 
 #[derive(Clone, PartialEq, Default)]
 pub enum Estado {
@@ -188,7 +191,7 @@ impl Cortador {
 
     fn resto(&mut self) -> Option<Vec<f32>> {
         if self.x.len() > TROZO {
-            let corte = motor::corte(&self.x);
+            let corte = motor::corte(&self.x, TROZO / 2, TROZO);
             let resto = self.x.split_off(corte);
             return Some(std::mem::replace(&mut self.x, resto));
         }
@@ -327,6 +330,39 @@ mod pruebas {
                 escribir(&d.with_extension("txt"), &frases::txt(&a.frases, true)).unwrap();
             }
         }
+    }
+
+    /// El dictado no espera al archivo. Mismas variables que arriba, con un archivo de más de dos minutos, y TINTAVOZ_WAV a 16 kHz.
+    #[test]
+    #[ignore]
+    fn dictar_mientras_tanto() {
+        let casa = Casa::nueva();
+        let voz: Vec<f32> = hound::WavReader::open(std::env::var("TINTAVOZ_WAV").unwrap()).unwrap().samples::<i16>().map(|s| s.unwrap() as f32 / 32768.0).collect();
+        empezar(&casa, std::env::var("TINTAVOZ_ARCHIVOS").unwrap().into());
+        while casa.archivo.lock().unwrap().frases.is_empty() {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        for i in 0..8 {
+            std::thread::sleep(Duration::from_millis(300 + i * 170));
+            casa.grabando.store(true, Ordering::Release);
+            std::thread::sleep(Duration::from_secs_f32(voz.len() as f32 / HZ as f32));
+            casa.grabando.store(false, Ordering::Release);
+            casa.transcribiendo.fetch_add(1, Ordering::AcqRel);
+            let t = Instant::now();
+            // Sin ventana: el texto va al historial y no se escribe en ninguna parte.
+            casa.encargos.send(Encargo::Dictado { voz: voz.clone(), ventana: 0 }).unwrap();
+            while casa.transcribiendo.load(Ordering::Acquire) > 0 {
+                std::thread::sleep(Duration::from_millis(5));
+            }
+            println!("dictado {i}: {:.2} s; {:?}; archivo en {}", t.elapsed().as_secs_f32(), casa.historial.lock().unwrap()[0].0, reloj(casa.archivo.lock().unwrap().hecho));
+        }
+        assert!(casa.archivo.lock().unwrap().estado == Estado::EnMarcha);
+        casa.archivo.lock().unwrap().parar.store(true, Ordering::Relaxed);
+        let t = Instant::now();
+        while casa.archivo.lock().unwrap().estado == Estado::EnMarcha {
+            std::thread::sleep(Duration::from_millis(5));
+        }
+        println!("cancelar: {:.2} s, quedan {} frases", t.elapsed().as_secs_f32(), casa.archivo.lock().unwrap().frases.len());
     }
 
     #[test]

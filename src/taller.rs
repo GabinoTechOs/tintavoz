@@ -245,3 +245,49 @@ fn tiempo(s: f64) -> String {
     let s = s.round().max(1.0) as u64;
     if s < 60 { format!("{s} s") } else { format!("{} min {} s", s / 60, s % 60) }
 }
+
+#[cfg(test)]
+mod pruebas {
+    use super::*;
+
+    #[derive(Debug)]
+    struct Suelto(PathBuf);
+
+    impl egui::DroppedFile for Suelto {
+        fn path(&self) -> &std::path::Path {
+            &self.0
+        }
+        fn bytes(&self) -> Result<Vec<u8>, String> {
+            unreachable!("un vídeo no se carga entero en memoria")
+        }
+    }
+
+    #[test]
+    fn soltar_archivos_en_la_ventana() {
+        let casa = Casa::nueva();
+        *casa.fase.lock().unwrap() = Fase::Listo;
+        let mut t = Taller::default();
+        let ctx = egui::Context::default();
+        let soltar = |t: &mut Taller, r: &[&str]| {
+            let dropped_files = r.iter().map(|r| Arc::new(Suelto(r.into())) as _).collect();
+            ctx.begin_pass(egui::RawInput { dropped_files, ..Default::default() });
+            let si = t.soltar(&casa, &ctx);
+            let _ = ctx.end_pass();
+            si
+        };
+        assert!(!soltar(&mut t, &[]));
+        assert!(soltar(&mut t, &["."]) && t.aviso.as_ref().unwrap().contains("carpeta"));
+        // Lo que está sin guardar no se pierde por soltar otro archivo encima.
+        {
+            let mut a = casa.archivo.lock().unwrap();
+            a.estado = Estado::Hecho;
+            a.sin_guardar = true;
+            let mut j = frases::Juntador::default();
+            j.meter(frases::Palabra { texto: "Hola.".into(), desde: 0.0, hasta: 1.0 });
+            a.frases.extend(j.acabar());
+        }
+        assert!(soltar(&mut t, &["nuevo.mp3", "otro.mp3"]));
+        assert_eq!(t.siguiente, Some("nuevo.mp3".into()));
+        assert_eq!(casa.archivo.lock().unwrap().frases.len(), 1);
+    }
+}

@@ -10,7 +10,7 @@ use crate::frases::Palabra;
 
 pub const HZ: usize = 16_000;
 /// Trozo más largo que se pasa de una vez, y desde dónde se busca un silencio para cortar.
-pub const TROZO: usize = 45 * HZ;
+const TROZO: usize = 45 * HZ;
 const TROZO_MIN: usize = 25 * HZ;
 /// Fichas seguidas en el mismo instante antes de avanzar a la fuerza.
 const MAX_SEGUIDAS: usize = 10;
@@ -209,7 +209,7 @@ fn trocear(voz: &[f32]) -> Vec<&[f32]> {
     let mut partes = Vec::new();
     let mut resto = voz;
     while resto.len() > TROZO {
-        let (a, b) = resto.split_at(corte(resto));
+        let (a, b) = resto.split_at(corte(resto, TROZO_MIN, TROZO));
         partes.push(a);
         resto = b;
     }
@@ -220,12 +220,12 @@ fn trocear(voz: &[f32]) -> Vec<&[f32]> {
     partes
 }
 
-/// Dónde cortar algo más largo que `TROZO`.
-pub fn corte(voz: &[f32]) -> usize {
+/// El momento más callado entre esos dos.
+pub fn corte(voz: &[f32], desde: usize, hasta: usize) -> usize {
     let ventana = HZ / 5;
     let energia = |i: usize| voz[i..i + ventana].iter().map(|x| x * x).sum::<f32>();
-    let sitio = (TROZO_MIN..TROZO - ventana).step_by(ventana / 4).min_by(|a, b| energia(*a).total_cmp(&energia(*b)));
-    sitio.unwrap_or(TROZO - ventana) + ventana / 2
+    let sitio = (desde..hasta - ventana).step_by(ventana / 4).min_by(|a, b| energia(*a).total_cmp(&energia(*b)));
+    sitio.unwrap_or(hasta - ventana) + ventana / 2
 }
 
 #[cfg(test)]

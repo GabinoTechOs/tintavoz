@@ -1,6 +1,6 @@
 # TintaVoz
 
-Dictado por voz para Windows 11, en español. Mantienes una tecla, hablas y el texto aparece donde estés escribiendo. Funciona en tu PC, sin internet, sin cuenta y sin suscripción.
+Dictado por voz para Windows 11, en español. Mantienes una tecla, hablas y el texto aparece donde estés escribiendo. También pasa a texto vídeos y audios. Funciona en tu PC, sin internet, sin cuenta y sin suscripción.
 
 *[English below](#english)*
 
@@ -24,6 +24,17 @@ El programa no está firmado, así que Windows puede avisar de que el editor es 
 - **Tus palabras:** le enseñas cómo se escriben los nombres que entienda mal.
 - **No pierde lo dictado:** si la transcripción falla o el PC se apaga, guarda la voz y puedes reintentarlo.
 
+## Transcribir un vídeo o un audio
+
+![Transcripción de un vídeo](docs/archivo.jpg)
+
+Suelta el archivo en la ventana, o elígelo en la pestaña **Transcribir archivo**. Sale el texto por frases, con sus tiempos. Lo corriges ahí mismo y lo guardas como texto (`.txt`) o subtítulos (`.srt`).
+
+- **Audio:** MP3, M4A, WAV, FLAC, OGG y OPUS, como las notas de voz. **Vídeo:** MP4, MOV, MKV y WEBM. No hay que instalar nada más.
+- **Puedes seguir dictando:** el archivo se para mientras dictas y luego sigue.
+- **Aquí no valen las órdenes habladas**, pero sí tus palabras.
+- Si ya existe un archivo con ese nombre, pregunta antes de reemplazarlo.
+
 ## Velocidad
 
 Con un Ryzen 7 5800X, sin usar la tarjeta gráfica:
@@ -33,13 +44,15 @@ Con un Ryzen 7 5800X, sin usar la tarjeta gráfica:
 | 3,5 s | 0,14 s |
 | 8,4 s | 0,27 s |
 | 76 s | 2,33 s |
+| Un archivo de 1 h y 13 min | 2 min y 31 s |
 
-Medido con una voz sintética en español. Abierto ocupa unos 800 MB de memoria, casi todo por el modelo.
+Medido con una voz sintética en español. Abierto ocupa unos 800 MB de memoria, casi todo por el modelo; al transcribir un archivo sube a 1,1 GB, dure lo que dure.
 
 ## Privacidad
 
 - La voz se transcribe en tu PC. Solo usa internet para bajar el modelo de Hugging Face, cuando pulsas el botón.
 - El micrófono solo está abierto mientras dictas.
+- Los archivos que transcribes no se copian ni se cambian. El texto solo se guarda si pulsas guardar.
 - El historial está en memoria y se borra al cerrar. La voz se guarda en `datos\pendiente.voz` solo hasta que se transcribe.
 - Para detectar la tecla, consulta si está pulsada; no intercepta ni guarda lo que escribes. Durante un dictado, y después para que «borra eso» no borre algo tuyo, mira también si se pulsa cualquier otra tecla, sin guardar cuál.
 
@@ -54,6 +67,8 @@ Desmarca **Abrir al encender el PC**, cierra TintaVoz desde el icono junto al re
 - Solo admite letras del español y del inglés. Las palabras sueltas muy cortas pueden salir en inglés.
 - No puede escribir en programas abiertos como administrador: te avisa y deja el texto listo para copiar.
 - Los saltos de línea se envían como Mayús+Intro, para que un chat no mande el mensaje a medias.
+- No distingue quién habla. Con música de fondo o varias personas a la vez puede equivocarse más.
+- Los vídeos con sonido AC3 o DTS, comunes en películas, no se pueden leer si Windows no trae ese códec: te avisa.
 - Se ha probado en un solo PC. Si algo falla en el tuyo, [cuéntalo](https://github.com/GabinoTechOs/tintavoz/issues).
 
 ## Compilar
@@ -80,10 +95,11 @@ Las descargas **todavía no están firmadas**. TintaVoz va a solicitar la firma 
 
 - Modelo de voz: [Parakeet TDT 0.6B v3](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), de NVIDIA, [convertido a ONNX](https://huggingface.co/istupakov/parakeet-tdt-0.6b-v3-onnx) por istupakov. Licencia [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Se descarga aparte; no va en este repositorio.
 - Motor: [ONNX Runtime](https://github.com/microsoft/onnxruntime), de Microsoft (MIT), con [ort](https://github.com/pykeio/ort).
+- Archivos de audio y vídeo: los descodifica Windows (Media Foundation). Para los `.ogg`, [lewton](https://github.com/RustAudio/lewton) y [ogg](https://github.com/RustAudio/ogg).
 - [Handy](https://github.com/cjpais/Handy) sirvió de referencia para saber qué problemas evitar. TintaVoz no usa su código.
 
 Código con licencia [MIT](LICENSE).
 
 ## English
 
-TintaVoz is offline voice dictation for Windows 11, built for Spanish. Hold Right Ctrl, speak, release, and the text is typed into the focused app. It is written from scratch in Rust, runs NVIDIA's Parakeet TDT 0.6B v3 on the CPU, never touches the clipboard, and only goes online to download the model (660 MB) when you ask. The interface is in Spanish and output is limited to Spanish and English letters. Download the portable, unsigned build from [Releases](https://github.com/GabinoTechOs/tintavoz/releases/latest).
+TintaVoz is offline voice dictation for Windows 11, built for Spanish. Hold Right Ctrl, speak, release, and the text is typed into the focused app. It also transcribes audio and video files, with editable timestamps and `.txt`/`.srt` export. It is written from scratch in Rust, runs NVIDIA's Parakeet TDT 0.6B v3 on the CPU, never touches the clipboard, and only goes online to download the model (660 MB) when you ask. The interface is in Spanish and output is limited to Spanish and English letters. Download the portable, unsigned build from [Releases](https://github.com/GabinoTechOs/tintavoz/releases/latest).
