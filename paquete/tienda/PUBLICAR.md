@@ -5,11 +5,11 @@ La Store firma gratis el paquete MSIX al publicarlo. Esa firma no vale para el `
 ## Pasos
 
 1. En [Partner Center](https://partner.microsoft.com/dashboard), **Aplicaciones y juegos > Nuevo producto > MSIX o PWA**, y reserva el nombre **TintaVoz**.
-2. En **Identidad del producto**, copia los tres datos en `identidad.json`:
+2. En **Identidad del producto**, copia los tres datos en `identidad.local.json`, con la forma de `identidad.json`. Ese archivo no se sube a GitHub:
    - `nombre`: Package/Identity/Name
    - `editor`: Package/Identity/Publisher (empieza por `CN=`)
    - `editorVisible`: Package/Properties/PublisherDisplayName
-3. Ejecuta `cargo build --release` y `paquete\tienda.ps1`. Deja el `.msix` en `target\tienda`. GitHub crea el mismo en cada compilación, como **TintaVoz-Store**.
+3. Ejecuta `cargo build --release` y `paquete\tienda.ps1`. Deja el `.msix` en `target\tienda`. El que crea GitHub, **TintaVoz-Store**, lleva una identidad de prueba y no se puede subir a la Store.
 4. Comprueba que `PRIVACIDAD.md` está al día en `main`: la ficha enlaza a esa página.
 5. Sube el `.msix`, pega los textos de abajo, contesta la clasificación por edades y envía.
 

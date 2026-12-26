@@ -15,9 +15,12 @@ $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\make
 if (-not $sdk) { throw 'No encuentro el SDK de Windows.' }
 
 # Los tres datos salen de Partner Center > Identidad del producto. Sin ellos, el paquete solo sirve para probar.
-$quien = Get-Content "$PSScriptRoot\tienda\identidad.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+# identidad.local.json va primero y no se sube a GitHub, porque lleva el nombre del editor.
+$identidad = "$PSScriptRoot\tienda\identidad.local.json"
+if (-not (Test-Path $identidad)) { $identidad = "$PSScriptRoot\tienda\identidad.json" }
+$quien = Get-Content $identidad -Raw -Encoding UTF8 | ConvertFrom-Json
 $puestos = @($quien.nombre, $quien.editor, $quien.editorVisible | Where-Object { $_ }).Count
-if ($puestos -notin 0, 3) { throw 'identidad.json está a medias: rellena los tres datos.' }
+if ($puestos -notin 0, 3) { throw 'La identidad está a medias: rellena los tres datos.' }
 $prueba = $puestos -eq 0
 if ($prueba) { $quien = [pscustomobject]@{ nombre = 'TintaVoz.Prueba'; editor = 'CN=TintaVoz Prueba'; editorVisible = 'TintaVoz (prueba)' } }
 
@@ -46,4 +49,4 @@ Invoke-Sdk makepri.exe new /pr $carpeta /cf $config /mn "$carpeta\AppxManifest.x
 $msix = Join-Path $salida "TintaVoz-$version$(if ($prueba) { '-PRUEBA' }).msix"
 Invoke-Sdk makeappx.exe pack /d $carpeta /p $msix /o
 "$msix (versión $numero)"
-if ($prueba) { 'Falta rellenar paquete\tienda\identidad.json: este paquete no se puede subir a la Store.' }
+if ($prueba) { 'Falta la identidad en paquete\tienda\identidad.local.json: este paquete no se puede subir a la Store.' }
